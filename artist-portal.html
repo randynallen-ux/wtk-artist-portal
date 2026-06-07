@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1714" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wilds Keep" />
+  <title>What the Wilds Keep — Artist Portal</title>
+  <!-- PWA manifest — inline data URI so this file stays self-contained -->
+  <link rel="manifest" href="data:application/json,{
+    &quot;name&quot;:&quot;What the Wilds Keep — Artist Portal&quot;,
+    &quot;short_name&quot;:&quot;Wilds Keep&quot;,
+    &quot;display&quot;:&quot;standalone&quot;,
+    &quot;start_url&quot;:&quot;.&quot;,
+    &quot;background_color&quot;:&quot;#f5f0e8&quot;,
+    &quot;theme_color&quot;:&quot;#1a1714&quot;,
+    &quot;icons&quot;:[{
+      &quot;src&quot;:&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%231a1714'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle' fill='%23f5f0e8' font-family='serif'%3E◈%3C/text%3E%3C/svg%3E&quot;,
+      &quot;sizes&quot;:&quot;192x192&quot;,
+      &quot;type&quot;:&quot;image/svg+xml&quot;
+    }]
+  }" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink:       #1a1714;
+      --parchment: #f5f0e8;
+      --surface:   #faf6ef;
+      --bone:      #d4c9b4;
+      --mist:      #8c8680;
+      --ember:     #c4622d;
+      --moss:      #4a6741;
+      --void:      #2a2535;
+      --aqua:      #2e6e8e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IM Fell English', Georgia, serif;
+      background: var(--parchment);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      background: var(--ink);
+      color: var(--parchment);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .site-header h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+    }
+    .site-header p {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      font-style: italic;
+    }
+    .mode-badge {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border: 1px solid;
+      border-radius: 3px;
+    }
+    .mode-badge--artist { border-color: var(--ember); color: var(--ember); }
+    .mode-badge--review { border-color: #6fbf73; color: #6fbf73; }
+
+    /* ── Controls bar ── */
+    .controls {
+      background: var(--surface);
+      border-bottom: 1px solid var(--bone);
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--bone);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--moss);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+    .progress-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      color: var(--mist);
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-group label {
+      font-size: 0.8rem;
+      color: var(--mist);
+      font-style: italic;
+    }
+    select {
+      font-family: 'IM Fell English', Georgia, serif;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      border: 1px solid var(--bone);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .mode-toggle-link {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 5px 12px;
+      border: 1px solid var(--bone);
+      border-radius: 3px;
+      color: var(--ink);
+      transition: background 0.15s;
+    }
+    .mode-toggle-link:hover { background: var(--bone); }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      padding: 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ── Creature card ── */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--bone);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .card--submitted { border-color: var(--moss); }
+    .card--submitted::before {
+      content: '✓ Submitted';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--moss);
+      color: #fff;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 3px;
+      z-index: 2;
+    }
+
+    /* Reference art */
+    .card-art {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: var(--bone);
+      display: block;
+    }
+    .card-art-placeholder {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, #e8e0d0 0%, #d4c9b4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mist);
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+
+    /* Card body */
+    .card-body { padding: 16px 18px 12px; flex: 1; }
+
+    .card-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .rarity-badge {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid currentColor;
+    }
+    .rarity--common    { color: #6b6560; }
+    .rarity--uncommon  { color: var(--moss); }
+    .rarity--rare      { color: #3a5a7a; }
+    .rarity--epic      { color: #2d6e6e; }
+    .rarity--legendary { color: #9a6c00; }
+    .rarity--mythic    { color: #6b3a7a; }
+
+    .type-badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-style: normal;
+    }
+    .type--ember     { background: #fce8dc; color: #8b3a10; }
+    .type--aqua      { background: #ddeef5; color: #1d4d63; }
+    .type--flora     { background: #e2eedf; color: #2d4a28; }
+    .type--shadow    { background: #e8e4f0; color: #3a2d55; }
+    .type--celestial { background: #ede8f5; color: #4a3570; }
+
+    .biome-name {
+      font-size: 0.75rem;
+      color: var(--mist);
+      font-style: italic;
+    }
+
+    .field-note {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #3a3530;
+      border-top: 1px solid var(--bone);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* Submission area */
+    .card-footer {
+      border-top: 1px solid var(--bone);
+      padding: 12px 18px;
+    }
+
+    /* Review: side-by-side */
+    .submission-preview {
+      width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      background: var(--bone);
+      display: none;
+    }
+    .submission-preview.visible { display: block; }
+
+    .upload-zone {
+      border: 2px dashed var(--bone);
+      border-radius: 4px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+    .upload-zone:hover { border-color: var(--ember); background: #fdf6f2; }
+    .upload-zone.dragover { border-color: var(--ember); background: #fdf6f2; }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .upload-zone-label {
+      font-size: 0.85rem;
+      color: var(--mist);
+      font-style: italic;
+      pointer-events: none;
+    }
+    .upload-zone-label strong {
+      display: block;
+      font-style: normal;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.8rem;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .upload-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 16px;
+      background: var(--ink);
+      color: var(--parchment);
+      border: none;
+      border-radius: 3px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.15s;
+      min-height: 36px;
+    }
+    .upload-btn:hover:not(:disabled) { background: #2e2a26; }
+    .upload-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .upload-btn.uploading { background: var(--mist); }
+    .upload-btn.success  { background: var(--moss); }
+    .upload-btn.error    { background: #7a1f1f; }
+
+    .status-msg {
+      font-size: 0.78rem;
+      margin-top: 6px;
+      text-align: center;
+      min-height: 1em;
+    }
+    .status-msg.ok  { color: var(--moss); }
+    .status-msg.err { color: #7a1f1f; }
+
+    /* ── Loading / error states ── */
+    .state-center {
+      text-align: center;
+      padding: 80px 32px;
+      color: var(--mist);
+      font-style: italic;
+      font-size: 1rem;
+    }
+    .state-center h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    /* ── Setup notice (shown in review mode if bucket missing) ── */
+    .setup-notice {
+      background: #fef9ec;
+      border: 1.5px solid #e8c84a;
+      border-radius: 6px;
+      padding: 20px 28px;
+      margin: 24px 32px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .setup-notice h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    .setup-notice code {
+      background: #f0e8c8;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+    }
+    .setup-notice ol { margin-left: 20px; margin-top: 8px; }
+    .setup-notice li { margin-bottom: 4px; }
+
+    /* ── Empty filter result ── */
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px;
+      color: var(--mist);
+      font-style: italic;
+    }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 6, 0.93);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      animation: lb-fade 0.18s ease;
+    }
+    .lightbox.open { display: flex; }
+    @keyframes lb-fade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.6);
+    }
+    .lightbox-caption {
+      font-family: 'Cinzel', Georgia, serif;
+      color: var(--parchment);
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+      text-align: center;
+    }
+    .lightbox-caption small {
+      display: block;
+      font-family: 'IM Fell English', Georgia, serif;
+      font-size: 0.8rem;
+      font-style: italic;
+      opacity: 0.6;
+      margin-top: 4px;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      background: none;
+      border: none;
+      color: var(--parchment);
+      font-size: 2rem;
+      cursor: pointer;
+      opacity: 0.7;
+      line-height: 1;
+      padding: 4px 8px;
+    }
+    .lightbox-close:hover { opacity: 1; }
+
+    /* Make art images look tappable */
+    .card-art { cursor: zoom-in; }
+    .submission-preview.visible { cursor: zoom-in; }
+  </style>
+</head>
+<body>
+
+<!-- Lightbox overlay -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full size image">
+  <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
+  <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+  <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
+<header class="site-header">
+  <div>
+    <h1>What the Wilds Keep</h1>
+    <p id="header-subtitle">Loading creature list…</p>
+  </div>
+  <span class="mode-badge" id="mode-badge"></span>
+</header>
+
+<div class="controls">
+  <div class="progress-wrap">
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <span class="progress-label" id="progress-label">— / — submitted</span>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-type">Type</label>
+    <select id="filter-type">
+      <option value="">All types</option>
+      <option value="ember">Ember</option>
+      <option value="aqua">Aqua</option>
+      <option value="flora">Flora</option>
+      <option value="shadow">Shadow</option>
+      <option value="celestial">Celestial</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-rarity">Rarity</label>
+    <select id="filter-rarity">
+      <option value="">All rarities</option>
+      <option value="common">Common</option>
+      <option value="uncommon">Uncommon</option>
+      <option value="rare">Rare</option>
+      <option value="epic">Epic</option>
+      <option value="legendary">Legendary</option>
+      <option value="mythic">Mythic</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-status">Status</label>
+    <select id="filter-status">
+      <option value="">All</option>
+      <option value="pending">Pending</option>
+      <option value="submitted">Submitted</option>
+    </select>
+  </div>
+
+  <a href id="mode-toggle-link" class="mode-toggle-link"></a>
+</div>
+
+<div id="setup-notice-container"></div>
+<main id="grid-container"></main>
+
+<script>
+  /* ── Config ── */
+  const SUPABASE_URL  = 'https://qeaqbwqtkebimntlrchb.supabase.co';
+  const ANON_KEY      = 'sb_publishable_W6w3mX1ofu95knYzTpTwVQ_uKVwegdf';
+  const BUCKET        = 'journal-art';
+  const REVIEW_MODE   = new URLSearchParams(location.search).has('review');
+
+  /* ── State ── */
+  let allCreatures  = [];
+  let biomeMap      = {};
+  let submittedSlugs = new Set();
+
+  /* ── DOM refs ── */
+  const gridContainer  = document.getElementById('grid-container');
+  const progressFill   = document.getElementById('progress-fill');
+  const progressLabel  = document.getElementById('progress-label');
+  const modeBadge      = document.getElementById('mode-badge');
+  const modeLink       = document.getElementById('mode-toggle-link');
+  const headerSubtitle = document.getElementById('header-subtitle');
+
+  /* ── Mode setup ── */
+  if (REVIEW_MODE) {
+    modeBadge.textContent = 'Review Mode';
+    modeBadge.classList.add('mode-badge--review');
+    modeLink.textContent  = 'Switch to Artist View';
+    modeLink.href         = location.pathname;
+  } else {
+    modeBadge.textContent = 'Artist Mode';
+    modeBadge.classList.add('mode-badge--artist');
+    modeLink.textContent  = 'Switch to Review Mode';
+    modeLink.href         = '?review';
+  }
+
+  /* ── Helpers ── */
+  function api(path) {
+    return fetch(`${SUPABASE_URL}${path}`, {
+      headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+    });
+  }
+
+  function publicUrl(slug, ext = 'png') {
+    return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${slug}.${ext}`;
+  }
+
+  function rarityClass(r)  { return `rarity--${r}`; }
+  function typeClass(t)    { return `type--${t}`; }
+
+  function typeSymbol(t) {
+    return { ember:'🔥', aqua:'💧', flora:'🌿', shadow:'🌑', celestial:'✦' }[t] ?? t;
+  }
+
+  /* ── Check submitted ── */
+  async function loadSubmittedSet() {
+    try {
+      const res = await api(`/storage/v1/object/list/${BUCKET}`);
+      if (!res.ok) return; // bucket may not exist yet
+      const files = await res.json();
+      if (Array.isArray(files)) {
+        files.forEach(f => {
+          const slug = f.name.replace(/\.[^.]+$/, '');
+          submittedSlugs.add(slug);
+        });
+      }
+    } catch (_) { /* silently skip — bucket not created yet */ }
+  }
+
+  /* ── Upload handler ── */
+  async function handleUpload(slug, file, card) {
+    const btn    = card.querySelector('.upload-btn');
+    const status = card.querySelector('.status-msg');
+    const ext    = file.name.split('.').pop().toLowerCase();
+
+    btn.disabled = true;
+    btn.textContent = 'Uploading…';
+    btn.className = 'upload-btn uploading';
+    status.textContent = '';
+    status.className = 'status-msg';
+
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${slug}.${ext}`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: ANON_KEY,
+            Authorization: `Bearer ${ANON_KEY}`,
+            'Content-Type': file.type || 'image/png',
+            'x-upsert': 'true',
+          },
+          body: file,
+        }
+      );
+
+      if (res.ok) {
+        submittedSlugs.add(slug);
+        card.classList.add('card--submitted');
+        btn.textContent = '✓ Uploaded';
+        btn.className = 'upload-btn success';
+        status.textContent = 'Received. Thank you!';
+        status.className = 'status-msg ok';
+
+        // Show preview of uploaded art
+        const preview = card.querySelector('.submission-preview');
+        if (preview) {
+          preview.src = URL.createObjectURL(file);
+          preview.classList.add('visible');
+        }
+
+        updateProgress();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `Server error ${res.status}`);
+      }
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Upload Journal Art';
+      btn.className = 'upload-btn error';
+      status.textContent = `Upload failed: ${e.message}`;
+      status.className = 'status-msg err';
+      setTimeout(() => {
+        btn.className = 'upload-btn';
+        btn.textContent = 'Upload Journal Art';
+      }, 3000);
+    }
+  }
+
+  /* ── Progress ── */
+  function updateProgress() {
+    const visible  = allCreatures.filter(c => cardVisible(c));
+    const submitted = visible.filter(c => submittedSlugs.has(c.slug)).length;
+    const total    = visible.length;
+    const pct      = total > 0 ? Math.round((submitted / total) * 100) : 0;
+    progressFill.style.width = `${pct}%`;
+    progressLabel.textContent = `${submitted} / ${total} submitted`;
+  }
+
+  function cardVisible(c) {
+    const fType   = document.getElementById('filter-type').value;
+    const fRarity = document.getElementById('filter-rarity').value;
+    const fStatus = document.getElementById('filter-status').value;
+    if (fType   && !c.type_tags.includes(fType))            return false;
+    if (fRarity && c.rarity !== fRarity)                    return false;
+    if (fStatus === 'submitted' && !submittedSlugs.has(c.slug)) return false;
+    if (fStatus === 'pending'   &&  submittedSlugs.has(c.slug)) return false;
+    return true;
+  }
+
+  /* ── Render ── */
+  function renderGrid() {
+    gridContainer.innerHTML = '';
+    const visible = allCreatures.filter(c => cardVisible(c));
+    if (visible.length === 0) {
+      gridContainer.innerHTML = '<div class="no-results">No creatures match the current filters.</div>';
+      updateProgress();
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+
+    visible.forEach(creature => {
+      const submitted   = submittedSlugs.has(creature.slug);
+      const biomeName   = biomeMap[creature.biome_id] ?? 'Unknown biome';
+      const types       = (creature.type_tags ?? []);
+      const isSubmitted = submitted;
+
+      const card = document.createElement('div');
+      card.className = 'card' + (isSubmitted ? ' card--submitted' : '');
+      card.dataset.slug = creature.slug;
+
+      /* Reference art */
+      let artHtml = '';
+      if (creature.image_url) {
+        artHtml = `<img class="card-art" src="${creature.image_url}" alt="${creature.name} reference art" onerror="this.outerHTML='<div class=&quot;card-art-placeholder&quot;>No reference art yet</div>'" />`;
+      } else {
+        artHtml = `<div class="card-art-placeholder">No reference art yet</div>`;
+      }
+
+      /* Type badges */
+      const typeBadges = types.map(t =>
+        `<span class="type-badge ${typeClass(t)}">${typeSymbol(t)} ${t.charAt(0).toUpperCase() + t.slice(1)}</span>`
+      ).join('');
+
+      /* Submission art preview (review mode or post-upload) */
+      let submissionPreview = '';
+      if (REVIEW_MODE && isSubmitted) {
+        // Try common extensions
+        submissionPreview = `<img class="submission-preview visible"
+          src="${publicUrl(creature.slug, 'png')}"
+          alt="${creature.name} journal art"
+          onerror="this.src='${publicUrl(creature.slug, 'jpg')}'"
+        />`;
+      } else {
+        submissionPreview = `<img class="submission-preview" alt="${creature.name} journal art submission" />`;
+      }
+
+      /* Footer: upload or review */
+      let footerHtml = '';
+      if (!REVIEW_MODE) {
+        footerHtml = `
+          <div class="card-footer">
+            ${submissionPreview}
+            <div class="upload-zone" id="zone-${creature.slug}">
+              <input type="file" accept="image/*" aria-label="Upload journal art for ${creature.name}" />
+              <div class="upload-zone-label">
+                <strong>${isSubmitted ? 'Replace submission' : 'Drop journal art here'}</strong>
+                ${isSubmitted ? 'A file has already been submitted.' : 'PNG, JPG, or TIFF accepted.'}
+              </div>
+            </div>
+            <button class="upload-btn" disabled>Select a file first</button>
+            <p class="status-msg ${isSubmitted ? 'ok' : ''}">${isSubmitted ? 'Previously submitted ✓' : ''}</p>
+          </div>`;
+      } else {
+        footerHtml = `
+          <div class="card-footer">
+            ${submissionPreview}
+            <p class="status-msg ${isSubmitted ? 'ok' : 'err'}">${isSubmitted ? '✓ Journal art received' : '⏳ Awaiting submission'}</p>
+          </div>`;
+      }
+
+      card.innerHTML = `
+        ${artHtml}
+        <div class="card-body">
+          <div class="card-name">${creature.name}</div>
+          <div class="card-meta">
+            <span class="rarity-badge ${rarityClass(creature.rarity)}">${creature.rarity}</span>
+            ${typeBadges}
+          </div>
+          <div class="biome-name">${biomeName}</div>
+          <p class="field-note">"${creature.field_note}"</p>
+        </div>
+        ${footerHtml}
+      `;
+
+      /* Wire up upload */
+      if (!REVIEW_MODE) {
+        const fileInput = card.querySelector('input[type="file"]');
+        const uploadBtn = card.querySelector('.upload-btn');
+        const zone      = card.querySelector('.upload-zone');
+        let   pending   = null;
+
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files[0];
+          if (!file) return;
+          pending = file;
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = `Upload "${file.name}"`;
+          uploadBtn.className = 'upload-btn';
+
+          // Local preview
+          const preview = card.querySelector('.submission-preview');
+          preview.src = URL.createObjectURL(file);
+          preview.classList.add('visible');
+        });
+
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          zone.classList.remove('dragover');
+          const file = e.dataTransfer.files[0];
+          if (file && file.type.startsWith('image/')) {
+            pending = file;
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = `Upload "${file.name}"`;
+            uploadBtn.className = 'upload-btn';
+            const preview = card.querySelector('.submission-preview');
+            preview.src = URL.createObjectURL(file);
+            preview.classList.add('visible');
+          }
+        });
+
+        uploadBtn.addEventListener('click', () => {
+          if (pending) handleUpload(creature.slug, pending, card).then(updateProgress);
+        });
+      }
+
+      grid.appendChild(card);
+    });
+
+    gridContainer.appendChild(grid);
+    updateProgress();
+  }
+
+  /* ── Filters ── */
+  ['filter-type', 'filter-rarity', 'filter-status'].forEach(id => {
+    document.getElementById(id).addEventListener('change', renderGrid);
+  });
+
+  /* ── Setup notice ── */
+  function showSetupNotice() {
+    document.getElementById('setup-notice-container').innerHTML = `
+      <div class="setup-notice">
+        <h3>⚠ One-time setup required before sharing with your artist</h3>
+        <p>The <code>journal-art</code> bucket needs to be created in Supabase Storage so uploads work. Do this once:</p>
+        <ol>
+          <li>Go to your <a href="https://supabase.com/dashboard/project/qeaqbwqtkebimntlrchb/storage/buckets" target="_blank">Supabase Storage dashboard</a></li>
+          <li>Create a new bucket named <code>journal-art</code> — set it to <strong>Public</strong></li>
+          <li>In the bucket's <strong>Policies</strong> tab, add a policy: <code>INSERT</code> for <code>anon</code> role, all rows</li>
+          <li>Refresh this page — the notice will disappear once uploads work</li>
+        </ol>
+      </div>`;
+  }
+
+  /* ── Init ── */
+  async function init() {
+    // Fetch creatures + biomes in parallel
+    const [creaturesRes, biomesRes] = await Promise.all([
+      api('/rest/v1/creatures?select=id,slug,name,rarity,type_tags,field_note,image_url,biome_id&order=name'),
+      api('/rest/v1/biomes?select=id,name'),
+    ]);
+
+    if (!creaturesRes.ok) {
+      gridContainer.innerHTML = `<div class="state-center">
+        <h2>Could not load creatures</h2>
+        <p>Check that the Supabase anon key has read access to the creatures table.</p>
+      </div>`;
+      return;
+    }
+
+    allCreatures = await creaturesRes.json();
+    const biomes = await biomesRes.json().catch(() => []);
+    biomes.forEach(b => { biomeMap[b.id] = b.name; });
+
+    headerSubtitle.textContent = `${allCreatures.length} creatures — journal art commission reference`;
+
+    // Check what's already been submitted
+    await loadSubmittedSet();
+
+    // Show setup notice in review mode if bucket appears empty/missing
+    if (REVIEW_MODE && submittedSlugs.size === 0) {
+      showSetupNotice();
+    }
+
+    renderGrid();
+  }
+
+  // Loading state
+  gridContainer.innerHTML = `<div class="state-center">
+    <h2>Loading the wilds…</h2>
+    <p>Fetching creature records from the field archive.</p>
+  </div>`;
+
+  init().catch(err => {
+    gridContainer.innerHTML = `<div class="state-center">
+      <h2>Something went wrong</h2>
+      <p>${err.message}</p>
+    </div>`;
+  });
+
+  /* ── Lightbox ── */
+  const lightbox        = document.getElementById('lightbox');
+  const lightboxImg     = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxClose   = document.getElementById('lightbox-close');
+
+  function openLightbox(src, name, label) {
+    lightboxImg.src = src;
+    lightboxImg.alt = name;
+    lightboxCaption.innerHTML = `${name}<small>${label}</small>`;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+    lightboxImg.src = '';
+  }
+
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  lightboxClose.addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // Delegate tap/click on any card art or submission preview
+  document.addEventListener('click', e => {
+    const img = e.target.closest('.card-art, .submission-preview.visible');
+    if (!img) return;
+    const card = img.closest('.card');
+    const name = card ? (card.querySelector('.card-name')?.textContent ?? '') : '';
+    const label = img.classList.contains('submission-preview')
+      ? 'Journal art submission'
+      : 'Reference art';
+    if (img.src) openLightbox(img.src, name, label);
+  });
+</script>
+</body>
+</html>
